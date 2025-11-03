@@ -1,0 +1,42 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# === Virtual environment ===
+venv/
+.env/
+ENV/
+env/
+.venv/
+
+# === Environment files ===
+.env
+*.env
+
+# === VS Code settings ===
+.vscode/
+.idea/
+
+# === System files ===
+.DS_Store
+Thumbs.db
+
+# === Logs and temp files ===
+*.log
+*.tmp
+*.bak
+*.swp
+
+# === Python packaging ===
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# === Cache ===
+.pytest_cache/
+.mypy_cache/
+__pypackages__/

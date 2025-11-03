@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nutrition Meal Plan Generator</title>
+    <style>
+      /* ===========================
+       RESET & BASE STYLES
+    =========================== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+          sans-serif;
+        background: #f5f5f5;
+        color: #000000;
+        line-height: 1.6;
+        padding: 40px 20px;
+      }
+
+      /* ===========================
+       HEADER
+    =========================== */
+      .header {
+        text-align: center;
+        margin-bottom: 60px;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #000000;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        font-weight: 700;
+        margin-bottom: 12px;
+        letter-spacing: -1px;
+      }
+
+      .header p {
+        font-size: 1em;
+        font-weight: 400;
+        color: #666;
+      }
+
+      /* ===========================
+       MAIN CONTAINER (3-COLUMN GRID)
+    =========================== */
+      .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+      }
+
+      /* ===========================
+       SECTION CARD (INPUT + OUTPUT)
+    =========================== */
+      .section-card {
+        border: 2px solid #000000;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border-radius: 0;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .section-card:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 10px 10px 0 rgba(0, 0, 0, 1);
+      }
+
+      .section-header {
+        padding: 24px;
+        border-bottom: 2px solid #000000;
+        background: #000000;
+        color: #ffffff;
+      }
+
+      .section-header h2 {
+        font-size: 1.3em;
+        font-weight: 700;
+        margin-bottom: 6px;
+        letter-spacing: -0.5px;
+      }
+
+      .section-header p {
+        font-size: 0.9em;
+        font-weight: 400;
+        opacity: 0.85;
+      }
+
+      .section-body {
+        padding: 24px;
+        flex: 1;
+      }
+
+      /* ===========================
+       FORM ELEMENTS
+    =========================== */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.9em;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.75em;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 2px solid #000000;
+        background: #ffffff;
+        font-size: 0.95em;
+        font-family: inherit;
+        color: #000000;
+        transition: all 0.2s ease;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #000000;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+        transform: translate(-1px, -1px);
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      /* ===========================
+       BUTTONS
+    =========================== */
+      .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: #000000;
+        color: #ffffff;
+        border: 2px solid #000000;
+        font-size: 0.95em;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        background: #ffffff;
+        color: #000000;
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+      }
+
+      .submit-btn:active:not(:disabled) {
+        transform: translate(0, 0);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #000000;
+        font-size: 0.9em;
+        margin-bottom: 20px;
+        font-family: inherit;
+        background: #ffffff;
+        cursor: pointer;
+      }
+
+      input[type="file"]::file-selector-button {
+        padding: 8px 16px;
+        background: #000000;
+        color: #ffffff;
+        border: none;
+        margin-right: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* ===========================
+       RESULT CONTAINER
+    =========================== */
+      .result-container {
+        margin-top: 24px;
+        padding: 20px;
+        border: 2px solid #000000;
+        display: none;
+        background: #f9f9f9;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+      }
+
+      .result-container.show {
+        display: block;
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #000000;
+      }
+
+      .result-header h3 {
+        font-size: 1.1em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .status-badge {
+        padding: 6px 16px;
+        font-size: 0.75em;
+        font-weight: 700;
+        border: 2px solid #000000;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .status-success {
+        background: #000000;
+        color: #ffffff;
+      }
+
+      .status-error {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      /* ===========================
+       LOADING SPINNER
+    =========================== */
+      .loading {
+        text-align: center;
+        padding: 30px;
+      }
+
+      .spinner {
+        border: 3px solid #e0e0e0;
+        border-top: 3px solid #000000;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 16px;
+      }
+
+      .loading p {
+        font-weight: 500;
+        color: #666;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ===========================
+       MEAL CARDS & CONTENT
+    =========================== */
+      .meal-plan {
+        font-size: 0.9em;
+      }
+
+      .meal-plan > h3 {
+        font-size: 1.05em;
+        font-weight: 700;
+        margin-bottom: 16px;
+        padding: 12px;
+        background: #000000;
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85em;
+      }
+
+      .meal-card {
+        padding: 20px;
+        border: 2px solid #000000;
+        margin-bottom: 16px;
+        background: #ffffff;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .meal-card:hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.15);
+      }
+
+      .meal-card h3 {
+        font-size: 1em;
+        margin-bottom: 14px;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        font-size: 0.9em;
+      }
+
+      .meal-detail {
+        margin: 10px 0;
+        font-size: 0.9em;
+        line-height: 1.6;
+      }
+
+      .meal-detail strong {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85em;
+        letter-spacing: 0.3px;
+      }
+
+      .meal-detail ol {
+        margin-left: 20px;
+        margin-top: 10px;
+      }
+
+      .meal-detail ol li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+
+      /* ===========================
+       ERROR MESSAGE
+    =========================== */
+      .error-message {
+        padding: 16px;
+        border: 2px solid #000000;
+        font-size: 0.9em;
+        background: #ffffff;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+      }
+
+      .error-message strong {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        font-size: 0.85em;
+      }
+
+      /* ===========================
+       JSON VIEWER
+    =========================== */
+      .json-viewer {
+        background: #000000;
+        color: #00ff00;
+        padding: 16px;
+        font-family: "Courier New", monospace;
+        font-size: 0.8em;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        border: 2px solid #000000;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      details {
+        margin-top: 20px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+        padding: 12px;
+        border: 2px solid #000000;
+        background: #ffffff;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+      }
+
+      summary:hover {
+        background: #000000;
+        color: #ffffff;
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      /* ===========================
+       RESPONSIVE DESIGN
+    =========================== */
+      @media (max-width: 1200px) {
+        .main-container {
+          grid-template-columns: 1fr;
+          gap: 50px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 20px 10px;
+        }
+
+        .header h1 {
+          font-size: 1.8em;
+        }
+
+        .section-body {
+          padding: 20px;
+        }
+
+        .section-card {
+          box-shadow: 6px 6px 0 rgba(0, 0, 0, 1);
+        }
+
+        .section-card:hover {
+          transform: none;
+          box-shadow: 6px 6px 0 rgba(0, 0, 0, 1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===========================
+       PAGE HEADER
+  =========================== -->
+    <div class="header">
+      <h1>Nutrition Meal Plan Generator</h1>
+      <p>AI-Powered Personalized Nutrition & Recipe Analysis</p>
+    </div>
+
+    <!-- ===========================
+       MAIN 3-COLUMN LAYOUT
+  =========================== -->
+    <div class="main-container">
+      <!-- ===========================
+         SECTION 1: MEAL PLAN GENERATOR
+    =========================== -->
+      <div class="section-card">
+        <!-- Section 1 Header -->
+        <div class="section-header">
+          <h2>Meal Plan Generator</h2>
+          <p>Generate personalized meal plans</p>
+        </div>
+
+        <!-- Section 1 Body: Input Form -->
+        <div class="section-body">
+          <form id="mealPlanForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value="Sarvesh Naik"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="age">Age</label>
+                <input
+                  type="number"
+                  id="age"
+                  name="age"
+                  value="28"
+                  min="1"
+                  max="120"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="sex">Sex</label>
+                <select id="sex" name="sex" required>
+                  <option value="Male" selected>Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="height_cm">Height (cm)</label>
+                <input
+                  type="number"
+                  id="height_cm"
+                  name="height_cm"
+                  value="175"
+                  min="50"
+                  max="250"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="weight_kg">Weight (kg)</label>
+                <input
+                  type="number"
+                  id="weight_kg"
+                  name="weight_kg"
+                  value="75"
+                  min="20"
+                  max="300"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="goal">Fitness Goal</label>
+                <select id="goal" name="goal" required>
+                  <option value="Weight Loss" selected>Weight Loss</option>
+                  <option value="Muscle Gain">Muscle Gain</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Athletic Performance">
+                    Athletic Performance
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="diet">Dietary Preference</label>
+                <select id="diet" name="diet" required>
+                  <option value="Balanced" selected>Balanced</option>
+                  <option value="Vegetarian">Vegetarian</option>
+                  <option value="Vegan">Vegan</option>
+                  <option value="Keto">Keto</option>
+                  <option value="Paleo">Paleo</option>
+                  <option value="Mediterranean">Mediterranean</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="activity">Activity Level</label>
+                <select id="activity" name="activity" required>
+                  <option value="Sedentary">Sedentary</option>
+                  <option value="Light" selected>Light</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Very Active">Very Active</option>
+                  <option value="Extra Active">Extra Active</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="allergies">Allergies (comma-separated)</label>
+              <textarea
+                id="allergies"
+                name="allergies"
+                placeholder="e.g., peanuts, dairy, shellfish"
+              >
+peanuts, dairy</textarea
+              >
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+              Generate Meal Plan
+            </button>
+          </form>
+
+          <!-- Section 1 Output: Meal Plan Results -->
+          <div id="resultContainer" class="result-container">
+            <div class="result-header">
+              <h3>Your Meal Plan</h3>
+              <span id="statusBadge" class="status-badge"></span>
+            </div>
+            <div id="resultContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===========================
+         SECTION 2: FOOD IMAGE ANALYSIS
+    =========================== -->
+      <div class="section-card">
+        <!-- Section 2 Header -->
+        <div class="section-header">
+          <h2>Food Image Analysis</h2>
+          <p>Upload food images for AI insights</p>
+        </div>
+
+        <!-- Section 2 Body: Input Form -->
+        <div class="section-body">
+          <form id="imageForm">
+            <input type="file" id="foodImage" accept="image/*" required />
+            <button type="submit" class="submit-btn" id="imageSubmitBtn">
+              Analyze Food Image
+            </button>
+          </form>
+
+          <!-- Section 2 Output: Image Analysis Results -->
+          <div id="imageResultContainer" class="result-container">
+            <div class="result-header">
+              <h3>Image Analysis</h3>
+              <span id="imageStatusBadge" class="status-badge"></span>
+            </div>
+            <div id="imageResultContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===========================
+         SECTION 3: RECIPE SUGGESTIONS
+    =========================== -->
+      <div class="section-card">
+        <!-- Section 3 Header -->
+        <div class="section-header">
+          <h2>Smart Recipe Suggestions</h2>
+          <p>Get recipes from your ingredients</p>
+        </div>
+
+        <!-- Section 3 Body: Input Form -->
+        <div class="section-body">
+          <form id="recipeForm">
+            <div class="form-group">
+              <label for="ingredients"
+                >Available Ingredients (comma-separated)</label
+              >
+              <textarea
+                id="ingredients"
+                name="ingredients"
+                placeholder="e.g., chicken, spinach, garlic, olive oil"
+                required
+              >
+chicken, spinach, garlic, olive oil</textarea
+              >
+            </div>
+            <button type="submit" class="submit-btn" id="recipeSubmitBtn">
+              Suggest Recipes
+            </button>
+          </form>
+
+          <!-- Section 3 Output: Recipe Suggestions Results -->
+          <div id="recipeResultContainer" class="result-container">
+            <div class="result-header">
+              <h3>Recipe Suggestions</h3>
+              <span id="recipeStatusBadge" class="status-badge"></span>
+            </div>
+            <div id="recipeResultContent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===========================
+      // API ENDPOINTS CONFIGURATION
+      // ===========================
+      const API_URL = "http://localhost:8000/generate-meal-plan";
+      const IMAGE_API_URL = "http://localhost:8000/analyze-food-image";
+      const RECIPE_API_URL = "http://localhost:8000/suggest-recipes";
+
+      // ===========================
+      // SECTION 1: MEAL PLAN GENERATOR
+      // ===========================
+      document
+        .getElementById("mealPlanForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Get UI elements
+          const submitBtn = document.getElementById("submitBtn");
+          const resultContainer = document.getElementById("resultContainer");
+          const resultContent = document.getElementById("resultContent");
+          const statusBadge = document.getElementById("statusBadge");
+
+          // Show loading state
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Generating...";
+          resultContainer.classList.add("show");
+          resultContent.innerHTML =
+            '<div class="loading"><div class="spinner"></div><p>Creating your personalized meal plan...</p></div>';
+
+          // Collect form data
+          const formData = {
+            user_id: "U1234",
+            name: document.getElementById("name").value,
+            age: parseInt(document.getElementById("age").value),
+            sex: document.getElementById("sex").value,
+            height_cm: parseFloat(document.getElementById("height_cm").value),
+            weight_kg: parseFloat(document.getElementById("weight_kg").value),
+            goal: document.getElementById("goal").value,
+            diet: document.getElementById("diet").value,
+            activity: document.getElementById("activity").value,
+            allergies: document
+              .getElementById("allergies")
+              .value.split(",")
+              .map((a) => a.trim())
+              .filter((a) => a.length > 0),
+          };
+
+          try {
+            // Send API request
+            const response = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+
+            const data = await response.json();
+
+            // Handle successful response
+            if (data.status.includes("Success")) {
+              statusBadge.textContent = "Success";
+              statusBadge.className = "status-badge status-success";
+
+              try {
+                const mealPlan =
+                  typeof data.meal_plan === "string"
+                    ? JSON.parse(data.meal_plan)
+                    : data.meal_plan;
+                displayMealPlan(mealPlan);
+              } catch (parseError) {
+                resultContent.innerHTML = `<div class="meal-plan"><h3>Response:</h3><div class="json-viewer">${escapeHtml(
+                  data.meal_plan
+                )}</div></div>`;
+              }
+            } else {
+              // Handle error response
+              statusBadge.textContent = "Error";
+              statusBadge.className = "status-badge status-error";
+              resultContent.innerHTML = `<div class="error-message"><strong>Error:</strong> ${
+                data.error || "Failed to generate meal plan"
+              }</div>`;
+            }
+          } catch (error) {
+            // Handle network error
+            statusBadge.textContent = "Error";
+            statusBadge.className = "status-badge status-error";
+            resultContent.innerHTML = `<div class="error-message"><strong>Connection Error:</strong> ${error.message}<br><br>Make sure your FastAPI server is running on ${API_URL}</div>`;
+          } finally {
+            // Reset button state
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Generate Meal Plan";
+          }
+        });
+
+      // Function to display meal plan in formatted view
+      function displayMealPlan(plan) {
+        const resultContent = document.getElementById("resultContent");
+        let html = '<div class="meal-plan">';
+        html += `<h3>Date: ${plan.date || "N/A"}</h3>`;
+        html += `<h3>Target Calories: ${
+          plan.target_calories || "N/A"
+        } kcal</h3>`;
+
+        if (plan.meals && plan.meals.length > 0) {
+          plan.meals.forEach((meal) => {
+            html += `
+            <div class="meal-card">
+              <h3>${meal.name}</h3>
+              <div class="meal-detail"><strong>Ingredients:</strong> ${
+                Array.isArray(meal.ingredients)
+                  ? meal.ingredients.join(", ")
+                  : meal.ingredients
+              }</div>
+              <div class="meal-detail"><strong>Calories:</strong> ~${
+                meal.approx_calories
+              } kcal</div>
+              <div class="meal-detail"><strong>Why:</strong> ${
+                meal.reason
+              }</div>
+              <div class="meal-detail"><strong>Alternatives:</strong> ${
+                Array.isArray(meal.swaps) ? meal.swaps.join(", ") : meal.swaps
+              }</div>
+            </div>
+          `;
+          });
+        } else {
+          html += "<p>No meals found in the plan.</p>";
+        }
+
+        html += "</div>";
+        html += `<details><summary>View Raw JSON</summary><div class="json-viewer">${escapeHtml(
+          JSON.stringify(plan, null, 2)
+        )}</div></details>`;
+        resultContent.innerHTML = html;
+      }
+
+      // ===========================
+      // SECTION 2: FOOD IMAGE ANALYSIS
+      // ===========================
+      document
+        .getElementById("imageForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Get file and UI elements
+          const fileInput = document.getElementById("foodImage");
+          const file = fileInput.files[0];
+          if (!file) return alert("Please upload an image first.");
+
+          const imageSubmitBtn = document.getElementById("imageSubmitBtn");
+          const resultContainer = document.getElementById(
+            "imageResultContainer"
+          );
+          const resultContent = document.getElementById("imageResultContent");
+          const statusBadge = document.getElementById("imageStatusBadge");
+
+          // Show loading state
+          imageSubmitBtn.disabled = true;
+          imageSubmitBtn.textContent = "Analyzing...";
+          resultContainer.classList.add("show");
+          resultContent.innerHTML =
+            '<div class="loading"><div class="spinner"></div><p>Analyzing image for nutrition insights...</p></div>';
+
+          // Prepare form data with image
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            // Send API request
+            const response = await fetch(IMAGE_API_URL, {
+              method: "POST",
+              body: formData,
+            });
+
+            const data = await response.json();
+
+            // Handle successful response
+            if (data.status.includes("Success")) {
+              statusBadge.textContent = "Success";
+              statusBadge.className = "status-badge status-success";
+
+              try {
+                const result =
+                  typeof data.analysis === "string"
+                    ? JSON.parse(data.analysis)
+                    : data.analysis;
+                displayImageAnalysis(result);
+              } catch (err) {
+                resultContent.innerHTML = `<div class="json-viewer">${escapeHtml(
+                  data.analysis
+                )}</div>`;
+              }
+            } else {
+              // Handle error response
+              statusBadge.textContent = "Error";
+              statusBadge.className = "status-badge status-error";
+              resultContent.innerHTML = `<div class="error-message"><strong>Error:</strong> ${
+                data.error || "Failed to analyze image"
+              }</div>`;
+            }
+          } catch (error) {
+            // Handle network error
+            statusBadge.textContent = "Error";
+            statusBadge.className = "status-badge status-error";
+            resultContent.innerHTML = `<div class="error-message"><strong>Connection Error:</strong> ${error.message}</div>`;
+          } finally {
+            // Reset button state
+            imageSubmitBtn.disabled = false;
+            imageSubmitBtn.textContent = "Analyze Food Image";
+          }
+        });
+
+      // Function to display image analysis results
+      function displayImageAnalysis(data) {
+        const container = document.getElementById("imageResultContent");
+        let html = `
+        <div class="meal-plan">
+          <div class="meal-detail"><strong>Description:</strong> ${
+            data.description
+          }</div>
+          <div class="meal-detail"><strong>Estimated Calories:</strong> ${
+            data.estimated_calories
+          } kcal</div>
+          <div class="meal-detail"><strong>Protein:</strong> ${
+            data.nutrition_facts?.protein_g
+          } g</div>
+          <div class="meal-detail"><strong>Carbs:</strong> ${
+            data.nutrition_facts?.carbs_g
+          } g</div>
+          <div class="meal-detail"><strong>Fat:</strong> ${
+            data.nutrition_facts?.fat_g
+          } g</div>
+          <div class="meal-detail"><strong>Assessment:</strong> ${
+            data.health_assessment
+          }</div>
+          <div class="meal-detail"><strong>Recommendations:</strong> ${(
+            data.recommendations || []
+          ).join(", ")}</div>
+        </div>
+        <details><summary>View Raw JSON</summary><div class="json-viewer">${escapeHtml(
+          JSON.stringify(data, null, 2)
+        )}</div></details>
+      `;
+        container.innerHTML = html;
+      }
+
+      // ===========================
+      // SECTION 3: RECIPE SUGGESTIONS
+      // ===========================
+      document
+        .getElementById("recipeForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          // Get input and UI elements
+          const ingredientsInput = document.getElementById("ingredients").value;
+          const recipeSubmitBtn = document.getElementById("recipeSubmitBtn");
+          const resultContainer = document.getElementById(
+            "recipeResultContainer"
+          );
+          const resultContent = document.getElementById("recipeResultContent");
+          const statusBadge = document.getElementById("recipeStatusBadge");
+
+          // Parse ingredients
+          const ingredients = ingredientsInput
+            .split(",")
+            .map((i) => i.trim())
+            .filter((i) => i.length > 0);
+          if (ingredients.length === 0)
+            return alert("Please enter at least one ingredient.");
+
+          // Show loading state
+          recipeSubmitBtn.disabled = true;
+          recipeSubmitBtn.textContent = "Generating Recipes...";
+          resultContainer.classList.add("show");
+          resultContent.innerHTML =
+            '<div class="loading"><div class="spinner"></div><p>Finding healthy recipes for you...</p></div>';
+
+          try {
+            // Send API request
+            const response = await fetch(RECIPE_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ user_id: "U1234", ingredients }),
+            });
+
+            const data = await response.json();
+
+            // Handle successful response
+            if (data.status.includes("Success")) {
+              statusBadge.textContent = "Success";
+              statusBadge.className = "status-badge status-success";
+
+              try {
+                const recipes =
+                  typeof data.recipe_suggestions === "string"
+                    ? JSON.parse(data.recipe_suggestions)
+                    : data.recipe_suggestions;
+                displayRecipeSuggestions(data);
+              } catch (err) {
+                resultContent.innerHTML = `<div class="json-viewer">${escapeHtml(
+                  data.recipe_suggestions
+                )}</div>`;
+              }
+            } else {
+              // Handle error response
+              statusBadge.textContent = "Error";
+              statusBadge.className = "status-badge status-error";
+              resultContent.innerHTML = `<div class="error-message"><strong>Error:</strong> ${
+                data.error || "Failed to suggest recipes"
+              }</div>`;
+            }
+          } catch (error) {
+            // Handle network error
+            statusBadge.textContent = "Error";
+            statusBadge.className = "status-badge status-error";
+            resultContent.innerHTML = `<div class="error-message"><strong>Connection Error:</strong> ${error.message}<br><br>Make sure FastAPI is running at ${RECIPE_API_URL}</div>`;
+          } finally {
+            // Reset button state
+            recipeSubmitBtn.disabled = false;
+            recipeSubmitBtn.textContent = "Suggest Recipes";
+          }
+        });
+
+      // Function to display recipe suggestions
+      function displayRecipeSuggestions(data) {
+        const container = document.getElementById("recipeResultContent");
+        const recipes = data.recipes || [];
+        let html = "";
+
+        if (recipes.length === 0) {
+          html = "<p>No recipes found.</p>";
+        } else {
+          html = recipes
+            .map(
+              (r) => `
+          <div class="meal-card">
+            <h3>${r.recipe_name || r.name}</h3>
+            <div class="meal-detail"><strong>Ingredients:</strong> ${
+              Array.isArray(r.ingredients)
+                ? r.ingredients.join(", ")
+                : (r.ingredients_used || []).join(", ")
+            }</div>
+            ${
+              r.additional_ingredients_needed &&
+              r.additional_ingredients_needed.length > 0
+                ? `<div class="meal-detail"><strong>Additional Needed:</strong> ${r.additional_ingredients_needed.join(
+                    ", "
+                  )}</div>`
+                : ""
+            }
+            <div class="meal-detail"><strong>Calories:</strong> ${
+              r.calories || r.approx_calories || "N/A"
+            }</div>
+            <div class="meal-detail"><strong>Why Good Choice:</strong> ${
+              r.why_good_choice || r.reason_why_healthy || "N/A"
+            }</div>
+            <div class="meal-detail"><strong>Cooking Steps:</strong>
+              <ol>${(r.steps || []).map((s) => `<li>${s}</li>`).join("")}</ol>
+            </div>
+          </div>
+        `
+            )
+            .join("");
+        }
+
+        html += `<details><summary>View Raw JSON</summary><div class="json-viewer">${escapeHtml(
+          JSON.stringify(data, null, 2)
+        )}</div></details>`;
+        container.innerHTML = html;
+      }
+
+      // ===========================
+      // UTILITY FUNCTION: ESCAPE HTML
+      // ===========================
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    </script>
+  </body>
+</html>
