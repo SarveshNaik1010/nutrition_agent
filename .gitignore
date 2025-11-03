@@ -11,6 +11,7 @@ venv/
 ENV/
 env/
 .venv/
+./venv
 
 # === Environment files ===
 .env
