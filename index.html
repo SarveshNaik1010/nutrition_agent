@@ -625,39 +625,36 @@ peanuts, dairy</textarea
         </div>
       </div>
 
-      <!-- Section 3: Recipe Suggestions -->
+      <!-- Section 3: Exercise Planner -->
       <div class="section">
         <div class="section-header">
-          <h2>🥗 Smart Recipe Suggestions</h2>
-          <p>Get healthy recipes based on your available ingredients</p>
+          <h2>🏋️ Smart Exercise Planner</h2>
+          <p>Get personalized exercise plans based on your diet or meal plan</p>
         </div>
 
         <div class="section-body">
-          <form id="recipeForm">
+          <form id="exerciseForm">
             <div class="form-group">
-              <label for="ingredients"
-                >Available Ingredients (comma-separated)</label
-              >
+              <label>Your Diet or Meal Plan (comma-separated)</label>
               <textarea
-                id="ingredients"
-                name="ingredients"
-                placeholder="e.g., chicken, spinach, garlic, olive oil"
+                id="diet_plan"
+                placeholder="e.g., high protein, low carb, oats breakfast, grilled chicken salad"
                 required
               >
-chicken, spinach, garlic, olive oil</textarea
+high protein, low carb, oats breakfast, grilled chicken salad</textarea
               >
             </div>
-            <button type="submit" class="submit-btn" id="recipeSubmitBtn">
-              Suggest Recipes
+            <button class="submit-btn" id="exerciseSubmitBtn">
+              Generate Exercise Plan
             </button>
           </form>
 
-          <div id="recipeResultContainer" class="result-container">
+          <div id="exerciseResultContainer" class="result-container">
             <div class="result-header">
-              <h3>Recipe Suggestions</h3>
-              <span id="recipeStatusBadge" class="status-badge"></span>
+              <h3>Exercise Plan Suggestions</h3>
+              <span id="exerciseStatusBadge" class="status-badge"></span>
             </div>
-            <div id="recipeResultContent"></div>
+            <div id="exerciseResultContent"></div>
           </div>
         </div>
       </div>
@@ -884,37 +881,169 @@ chicken, spinach, garlic, olive oil</textarea
       }
 
       // Recipe Suggestions
+      // document
+      //   .getElementById("recipeForm")
+      //   .addEventListener("submit", async (e) => {
+      //     e.preventDefault();
+
+      //     const ingredientsInput = document.getElementById("ingredients").value;
+      //     const recipeSubmitBtn = document.getElementById("recipeSubmitBtn");
+      //     const resultContainer = document.getElementById(
+      //       "recipeResultContainer"
+      //     );
+      //     const resultContent = document.getElementById("recipeResultContent");
+      //     const statusBadge = document.getElementById("recipeStatusBadge");
+
+      //     const ingredients = ingredientsInput
+      //       .split(",")
+      //       .map((i) => i.trim())
+      //       .filter((i) => i.length > 0);
+      //     if (ingredients.length === 0)
+      //       return alert("Please enter at least one ingredient.");
+
+      //     recipeSubmitBtn.disabled = true;
+      //     recipeSubmitBtn.textContent = "Generating Recipes...";
+      //     resultContainer.classList.add("show");
+      //     resultContent.innerHTML =
+      //       '<div class="loading"><div class="spinner"></div><p>Finding healthy recipes for you...</p></div>';
+
+      //     try {
+      //       const response = await fetch(RECIPE_API_URL, {
+      //         method: "POST",
+      //         headers: { "Content-Type": "application/json" },
+      //         body: JSON.stringify({ user_id: "U1234", ingredients }),
+      //       });
+
+      //       const data = await response.json();
+
+      //       if (data.status.includes("Success")) {
+      //         statusBadge.textContent = "Success";
+      //         statusBadge.className = "status-badge status-success";
+
+      //         try {
+      //           const recipes =
+      //             typeof data.recipe_suggestions === "string"
+      //               ? JSON.parse(data.recipe_suggestions)
+      //               : data.recipe_suggestions;
+      //           displayRecipeSuggestions(data);
+      //         } catch (err) {
+      //           resultContent.innerHTML = `<div class="json-viewer">${escapeHtml(
+      //             data.recipe_suggestions
+      //           )}</div>`;
+      //         }
+      //       } else {
+      //         statusBadge.textContent = "Error";
+      //         statusBadge.className = "status-badge status-error";
+      //         resultContent.innerHTML = `<div class="error-message"><strong>Error:</strong> ${
+      //           data.error || "Failed to suggest recipes"
+      //         }</div>`;
+      //       }
+      //     } catch (error) {
+      //       statusBadge.textContent = "Error";
+      //       statusBadge.className = "status-badge status-error";
+      //       resultContent.innerHTML = `<div class="error-message"><strong>Connection Error:</strong> ${error.message}</div>`;
+      //     } finally {
+      //       recipeSubmitBtn.disabled = false;
+      //       recipeSubmitBtn.textContent = "Suggest Recipes";
+      //     }
+      //   });
+
+      // function displayRecipeSuggestions(data) {
+      //   const container = document.getElementById("recipeResultContent");
+      //   const recipes =
+      //     typeof data.recipe_suggestions === "string"
+      //       ? JSON.parse(data.recipe_suggestions)
+      //       : data.recipe_suggestions;
+
+      //   let html = '<div class="meal-plan">';
+      //   html += `<h3>🍳 Recommended Recipes</h3>`;
+
+      //   if (recipes && recipes.length > 0) {
+      //     recipes.forEach((recipe) => {
+      //       html += `
+      //         <div class="meal-card">
+      //           <h3>${recipe.name}</h3>
+      //           <div class="meal-detail"><strong>Ingredients:</strong> ${
+      //             Array.isArray(recipe.ingredients)
+      //               ? recipe.ingredients.join(", ")
+      //               : recipe.ingredients
+      //           }</div>
+      //           <div class="meal-detail"><strong>Calories:</strong> ${
+      //             recipe.calories || "N/A"
+      //           } kcal</div>
+      //           <div class="meal-detail"><strong>Steps:</strong> ${
+      //             Array.isArray(recipe.steps)
+      //               ? recipe.steps.join(" → ")
+      //               : recipe.steps
+      //           }</div>
+      //           <div class="meal-detail"><strong>Benefits:</strong> ${
+      //             recipe.health_benefits || "N/A"
+      //           }</div>
+      //         </div>
+      //       `;
+      //     });
+      //   } else {
+      //     html += "<p>No recipe suggestions available at the moment.</p>";
+      //   }
+
+      //   html += "</div>";
+      //   html += `<details><summary>View Raw JSON</summary><div class="json-viewer">${escapeHtml(
+      //     JSON.stringify(data, null, 2)
+      //   )}</div></details>`;
+      //   container.innerHTML = html;
+      // }
+
+      // Exercise Sugestion
+      const EXERCISE_API_URL = "http://localhost:8000/generate-exercise-plan"
+
+      // Utility to escape HTML (for safe JSON display)
+      function escapeHtml(str) {
+        if (!str) return "";
+        return str
+          .toString()
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // Exercise Planner
       document
-        .getElementById("recipeForm")
+        .getElementById("exerciseForm")
         .addEventListener("submit", async (e) => {
           e.preventDefault();
 
-          const ingredientsInput = document.getElementById("ingredients").value;
-          const recipeSubmitBtn = document.getElementById("recipeSubmitBtn");
+          const dietInput = document.getElementById("diet_plan").value;
+          const exerciseSubmitBtn =
+            document.getElementById("exerciseSubmitBtn");
           const resultContainer = document.getElementById(
-            "recipeResultContainer"
+            "exerciseResultContainer"
           );
-          const resultContent = document.getElementById("recipeResultContent");
-          const statusBadge = document.getElementById("recipeStatusBadge");
+          const resultContent = document.getElementById(
+            "exerciseResultContent"
+          );
+          const statusBadge = document.getElementById("exerciseStatusBadge");
 
-          const ingredients = ingredientsInput
+          const diet_plan = dietInput
             .split(",")
             .map((i) => i.trim())
             .filter((i) => i.length > 0);
-          if (ingredients.length === 0)
-            return alert("Please enter at least one ingredient.");
 
-          recipeSubmitBtn.disabled = true;
-          recipeSubmitBtn.textContent = "Generating Recipes...";
+          if (diet_plan.length === 0)
+            return alert("Please enter at least one diet or meal detail.");
+
+          exerciseSubmitBtn.disabled = true;
+          exerciseSubmitBtn.textContent = "Generating Plan...";
           resultContainer.classList.add("show");
           resultContent.innerHTML =
-            '<div class="loading"><div class="spinner"></div><p>Finding healthy recipes for you...</p></div>';
+            '<div class="loading"><div class="spinner"></div><p>Generating exercise plan based on your diet...</p></div>';
 
           try {
-            const response = await fetch(RECIPE_API_URL, {
+            const response = await fetch(EXERCISE_API_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ user_id: "U1234", ingredients }),
+              body: JSON.stringify({ user_id: "U1234", diet_plan }),
             });
 
             const data = await response.json();
@@ -924,21 +1053,21 @@ chicken, spinach, garlic, olive oil</textarea
               statusBadge.className = "status-badge status-success";
 
               try {
-                const recipes =
-                  typeof data.recipe_suggestions === "string"
-                    ? JSON.parse(data.recipe_suggestions)
-                    : data.recipe_suggestions;
-                displayRecipeSuggestions(data);
+                const exercises =
+                  typeof data.exercises === "string"
+                    ? JSON.parse(data.exercises)
+                    : data.exercises;
+                displayExercisePlans(exercises);
               } catch (err) {
                 resultContent.innerHTML = `<div class="json-viewer">${escapeHtml(
-                  data.recipe_suggestions
+                  data.exercises
                 )}</div>`;
               }
             } else {
               statusBadge.textContent = "Error";
               statusBadge.className = "status-badge status-error";
               resultContent.innerHTML = `<div class="error-message"><strong>Error:</strong> ${
-                data.error || "Failed to suggest recipes"
+                data.error || "Failed to generate exercise plan"
               }</div>`;
             }
           } catch (error) {
@@ -946,53 +1075,59 @@ chicken, spinach, garlic, olive oil</textarea
             statusBadge.className = "status-badge status-error";
             resultContent.innerHTML = `<div class="error-message"><strong>Connection Error:</strong> ${error.message}</div>`;
           } finally {
-            recipeSubmitBtn.disabled = false;
-            recipeSubmitBtn.textContent = "Suggest Recipes";
+            exerciseSubmitBtn.disabled = false;
+            exerciseSubmitBtn.textContent = "Generate Exercise Plan";
           }
         });
 
-      function displayRecipeSuggestions(data) {
-        const container = document.getElementById("recipeResultContent");
-        const recipes =
-          typeof data.recipe_suggestions === "string"
-            ? JSON.parse(data.recipe_suggestions)
-            : data.recipe_suggestions;
+      function displayExercisePlans(exercises) {
+        const container = document.getElementById("exerciseResultContent");
 
-        let html = '<div class="meal-plan">';
-        html += `<h3>🍳 Recommended Recipes</h3>`;
+        let html = '<div class="exercise-plans">';
+        html += `<h3>💪 Recommended Exercise Plans</h3>`;
 
-        if (recipes && recipes.length > 0) {
-          recipes.forEach((recipe) => {
+        if (exercises && exercises.length > 0) {
+          exercises.forEach((plan) => {
             html += `
-              <div class="meal-card">
-                <h3>${recipe.name}</h3>
-                <div class="meal-detail"><strong>Ingredients:</strong> ${
-                  Array.isArray(recipe.ingredients)
-                    ? recipe.ingredients.join(", ")
-                    : recipe.ingredients
-                }</div>
-                <div class="meal-detail"><strong>Calories:</strong> ${
-                  recipe.calories || "N/A"
-                } kcal</div>
-                <div class="meal-detail"><strong>Steps:</strong> ${
-                  Array.isArray(recipe.steps)
-                    ? recipe.steps.join(" → ")
-                    : recipe.steps
-                }</div>
-                <div class="meal-detail"><strong>Benefits:</strong> ${
-                  recipe.health_benefits || "N/A"
-                }</div>
-              </div>
-            `;
+        <div class="exercise-card">
+          <h3>${plan.plan_name}</h3>
+          <div class="exercise-detail"><strong>Focus Area:</strong> ${
+            plan.focus_area || "N/A"
+          }</div>
+          <div class="exercise-detail"><strong>Duration:</strong> ${
+            plan.duration || "N/A"
+          }</div>
+          <div class="exercise-detail"><strong>Recommended Time:</strong> ${
+            plan.recommended_time || "N/A"
+          }</div>
+          <div class="exercise-detail"><strong>Exercises:</strong></div>
+          <ul>
+            ${
+              plan.exercises && plan.exercises.length > 0
+                ? plan.exercises
+                    .map(
+                      (ex) =>
+                        `<li>${ex.name} — ${ex.sets_reps} <em>(${ex.target_muscle})</em></li>`
+                    )
+                    .join("")
+                : "<li>No exercises listed</li>"
+            }
+          </ul>
+          <div class="exercise-detail"><strong>Why Suitable:</strong> ${
+            plan.why_suitable || "N/A"
+          }</div>
+        </div>
+      `;
           });
         } else {
-          html += "<p>No recipe suggestions available at the moment.</p>";
+          html += "<p>No exercise plans available at the moment.</p>";
         }
 
         html += "</div>";
         html += `<details><summary>View Raw JSON</summary><div class="json-viewer">${escapeHtml(
-          JSON.stringify(data, null, 2)
+          JSON.stringify(exercises, null, 2)
         )}</div></details>`;
+
         container.innerHTML = html;
       }
 

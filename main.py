@@ -216,37 +216,42 @@ async def analyze_food_image(file: UploadFile = File(...)):
     except Exception as e:
         return {"status": "Error", "error": str(e)}
 
-# ============================================================
-# Endpoint 3: Suggest Recipes Based on Ingredients
-# ============================================================
-
-@app.post("/suggest-recipes")
-def suggest_recipes(data: dict):
+@app.post("/generate-exercise-plan")
+def generate_exercise_plan(data: dict):
     """
-    Suggests 3 healthy recipes based on provided ingredients.
+    Generates 3 personalized exercise plans based on the provided diet or meal plan.
     The model returns structured JSON only.
     """
     try:
-        ingredients = data.get("ingredients", [])
-        if not ingredients:
-            return {"status": "Error", "recipes": [], "message": "No ingredients provided"}
+        diet_plan = data.get("diet_plan", [])
+        if not diet_plan:
+            return {"status": "Error", "exercises": [], "message": "No diet plan provided"}
 
         # Construct prompt
         prompt = f"""
-        You are a professional chef and nutritionist.
-        Given these ingredients: {', '.join(ingredients)}
+        You are a certified fitness trainer and nutritionist.
+        Based on the following diet or meal plan: {', '.join(diet_plan)}
 
-        Create 3 healthy recipe suggestions.
+        Suggest 3 personalized exercise plans that complement this diet for optimal health and fitness.
+        Each plan should focus on different aspects such as strength, flexibility, and endurance.
+
         Return ONLY a valid JSON array with NO explanations, NO markdown.
 
         Format:
         [
         {{
-            "recipe_name": "Recipe Name",
-            "ingredients": ["ingredient1", "ingredient2"],
-            "steps": ["step 1", "step 2"],
-            "calories": "Approximately X calories per serving",
-            "why_good_choice": "Health benefits explanation"
+            "plan_name": "Plan Name",
+            "focus_area": "Strength / Endurance / Flexibility",
+            "duration": "X minutes per day",
+            "exercises": [
+                {{
+                    "name": "Exercise Name",
+                    "sets_reps": "e.g. 3 sets of 12 reps or 20 mins",
+                    "target_muscle": "Target muscle group"
+                }}
+            ],
+            "recommended_time": "Morning / Evening",
+            "why_suitable": "Why this plan fits the given diet"
         }}
         ]
         """
@@ -276,11 +281,11 @@ def suggest_recipes(data: dict):
         json_text = match.group(0)
 
         # Parse JSON safely
-        recipes = json.loads(json_text)
-        if not isinstance(recipes, list):
+        exercises = json.loads(json_text)
+        if not isinstance(exercises, list):
             return {"status": "Error", "error": "Expected JSON array", "raw": response[:300]}
 
-        return {"status": "Success", "recipes": recipes}
+        return {"status": "Success", "exercises": exercises}
 
     except Exception as e:
         return {"status": "Error", "error": str(e)}
