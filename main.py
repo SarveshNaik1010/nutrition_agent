@@ -289,3 +289,74 @@ def generate_exercise_plan(data: dict):
 
     except Exception as e:
         return {"status": "Error", "error": str(e)}
+
+
+
+
+
+
+
+
+# this is differnet
+
+# ============================================================
+# Input Model
+# ============================================================
+
+class UserSpeech(BaseModel):
+    text: str
+
+# ============================================================
+# Route: /listen-reply
+# ============================================================
+
+@app.post("/listen-reply")
+def listen_reply(data: UserSpeech):
+    """
+    Takes user's spoken text and generates a natural conversational reply using IBM watsonx.ai
+    """
+    try:
+        user_input = data.text.strip()
+        if not user_input:
+            return {"status": "Error", "reply": "I didn’t catch that, could you repeat?"}
+
+        prompt = f"""
+            You are a warm, friendly AI voice assistant having a real-time conversation with the user. 
+            Your responses should sound natural, spoken, and human-like — not like a text reply or a chatbot message. 
+            Keep your tone casual, smooth, and expressive, just like you're on a phone call. 
+            Use natural pauses, small acknowledgments (like "hmm", "yeah", "got it"), and conversational flow.
+
+            Example:
+            User: Hey, how’s the weather today?
+            Assistant: Oh hey! It’s actually pretty nice out — a bit sunny, but not too hot.
+
+            Now, continue the conversation naturally.
+
+            User: {user_input}
+            Assistant:
+            """
+
+        # Initialize Watson model
+        model = ModelInference(
+            model_id="ibm/granite-3-2-8b-instruct",  # Good conversational model
+            credentials=credentials,
+            project_id=project_id,
+            params={
+                GenParams.MAX_NEW_TOKENS: 150,
+                GenParams.TEMPERATURE: 0.8,
+                GenParams.TOP_P: 1,
+                GenParams.TOP_K: 50
+            }
+        )
+
+        # Generate response
+        response = model.generate_text(prompt=prompt).strip()
+
+        # Clean markdown-like formatting if any
+        if response.startswith("```"):
+            response = response.replace("```", "").strip()
+
+        return {"status": "Success", "reply": response}
+
+    except Exception as e:
+        return {"status": "Error", "reply": str(e)}
