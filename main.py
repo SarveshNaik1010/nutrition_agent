@@ -229,7 +229,7 @@ async def analyze_food_image(file: UploadFile = File(...)):
 
         # Vision model initialization
         model = ModelInference(
-            model_id="meta-llama/llama-3-2-90b-vision-instruct",
+             model_id="meta-llama/llama-4-maverick-17b-128e-instruct-fp8",
             credentials=credentials,
             project_id=project_id,
             params={
